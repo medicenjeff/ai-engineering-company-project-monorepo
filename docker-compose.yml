@@ -1,0 +1,66 @@
+# Development environment: web (3000) + backoffice (3001) with live reload, and the FastAPI backend (8000).
+# Run from the repo root:  docker compose up --build
+name: nexova
+
+services:
+  interfaces:
+    build:
+      context: ./uis
+      dockerfile: Dockerfile
+      target: dev
+      additional_contexts:
+        shared: ./packages/shared
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+    # Values come from the root .env (Compose interpolation). Only these keys reach this container.
+    environment:
+      NEXT_TELEMETRY_DISABLED: ${NEXT_TELEMETRY_DISABLED:?Define NEXT_TELEMETRY_DISABLED in .env}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Define NEXT_PUBLIC_API_URL in .env}
+      API_INTERNAL_URL: ${API_INTERNAL_URL:?Define API_INTERNAL_URL in .env}
+    volumes:
+      - ./uis/website:/app/uis/website
+      - ./uis/backoffice:/app/uis/backoffice
+      - ./packages/shared:/app/packages/shared
+      # Keep dependencies and build output inside the container, not on the host.
+      - website_node_modules:/app/uis/website/node_modules
+      - website_next:/app/uis/website/.next
+      - backoffice_node_modules:/app/uis/backoffice/node_modules
+      - backoffice_next:/app/uis/backoffice/.next
+      - shared_node_modules:/app/packages/shared/node_modules
+    depends_on:
+      - backend
+    networks:
+      - nexova_net
+
+  backend:
+    build:
+      context: ./services
+      dockerfile: Dockerfile
+      additional_contexts:
+        root: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: ./.env
+        required: false
+    volumes:
+      - ./services:/app/services
+      - ./src:/app/src
+      - ./packages/shared/python:/app/nexova-incidents
+      - backend_data:/app/data
+    networks:
+      - nexova_net
+
+networks:
+  nexova_net:
+    name: nexova_net
+    driver: bridge
+
+volumes:
+  website_node_modules:
+  website_next:
+  backoffice_node_modules:
+  backoffice_next:
+  shared_node_modules:
+  backend_data:
