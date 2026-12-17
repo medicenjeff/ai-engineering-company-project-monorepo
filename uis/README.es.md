@@ -11,25 +11,33 @@ Organiza `uis/` por **distintas áreas de la compañía** — cada subcarpeta ag
 
 ## Pruebas manuales TypeScript
 
-La aplicación Next.js `playground` permite ejecutar filtros, búsquedas, ordenamiento y reportes sobre proveedores de Nexova. Usa Tailwind y las funciones reales del paquete compartido. Consulta [playground/README.es.md](./playground/README.es.md) para compilarla y arrancarla.
+## Módulos del backoffice
+
+La aplicación `backoffice` aloja las interfaces internas, cada una con su ruta:
+
+- `/operaciones`: filtros, búsquedas, ordenamiento y reportes sobre proveedores de Nexova. Usa las funciones reales del paquete compartido y se sirve desde `operaciones/`.
+- `/talent`: seguimiento de candidatos. Requiere sesión, igual que el resto de vistas internas.
+
+Consulta [backoffice/README.es.md](./backoffice/README.es.md) para compilarla y arrancarla.
 
 ## AUTH-02
 
-Inventario de rutas en ambas aplicaciones internas:
+Inventario de rutas en la aplicación interna:
 
 | Vista | Sesion requerida |
 | --- | --- |
 | `/login`, `/register` | No |
 | `/` (pantalla operativa principal) | Si |
 | `/account`, `/account/profile` | Si |
+| `/operaciones`, `/talent` | Si |
 | Resto de rutas de la pagina catch-all, incluidas `/suppliers` y `/analysis` | Si |
 | Vistas de incidencias y proveedores seleccionadas por hash en el backoffice | Si, dentro de la pantalla operativa protegida |
 
 El guard de `Workspace.tsx` se ejecuta exclusivamente en el cliente: lee `localStorage` y valida el token mediante `GET /auth/me`. Cada ruta interna espera su propia comprobacion antes de renderizar el contenido. Sin token redirige a `/login`; un `401` elimina el token y redirige. Un fallo de red no se interpreta como un token invalido y muestra el error sin exponer la vista interna. No se usa middleware Next.js para leer `localStorage`.
 
-Las interfaces internas `backoffice` y `playground` usan Next.js y comparten los flujos de login, registro, perfil y cierre de sesión en `packages/shared/frontend`. Guardan el JWT en `localStorage`, adjuntan Bearer a la API, validan la sesión antes de mostrar las vistas internas y redirigen al login si no hay token o recibe un `401`. Cada aplicación tiene su propio proxy de mismo origen hacia FastAPI, evitando solicitudes entre puertos privados de Codespaces. No se ha creado una app de autenticación independiente.
+La aplicación `backoffice` usa Next.js y comparte los flujos de login, registro, perfil y cierre de sesión en `packages/shared/frontend`. Guarda el JWT en `localStorage`, adjunta Bearer a la API, valida la sesión antes de mostrar las vistas internas y redirige al login si no hay token o recibe un `401`. Tiene su propio proxy de mismo origen hacia FastAPI, evitando solicitudes entre puertos privados de Codespaces. No se ha creado una app de autenticación independiente.
 
-En este repositorio no hay actualmente un proyecto `website` público. La protección se aplica exclusivamente a las dos interfaces internas; un website público futuro debe permanecer fuera de este contenedor de sesión. Las plantillas de agentes y skills no son aplicaciones web.
+El proyecto `website` es la landing pública y el formulario de registro de talento. No tiene sesión ni consume la API; la protección se aplica únicamente al `backoffice`. Las plantillas de agentes y skills no son aplicaciones web.
 
 - **Propósito principal**: centralizar en un único lugar todas las aplicaciones frontend que dan soporte a los casos de uso de la compañía.
 - **Recomendación**: documenta en este archivo (o en sub-READMEs) las aplicaciones que vayas añadiendo, su objetivo, tecnología usada y cómo ejecutarlas.

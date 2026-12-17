@@ -2,10 +2,35 @@
   "name": "@repo/nexova-backoffice",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0 --port 5173",
-    "build": "next build",
-    "start": "next start --hostname 0.0.0.0 --port 5173"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p operaciones/tsconfig.json",
+    "build:legacy": "npm run typecheck && esbuild operaciones/app.ts --bundle --minify --outfile=operaciones/dist/app.js && tailwindcss -i operaciones/styles.css -o operaciones/dist/styles.css --minify",
+    "build": "npm run build:legacy && next build",
+    "dev": "npm run build:legacy && next dev --hostname 0.0.0.0 --port 5173",
+    "start": "next start --hostname 0.0.0.0 --port 5173",
+    "lint": "eslint",
+    "format": "prettier --write --config operaciones/.prettierrc.json ../../packages/shared/index.ts ../../packages/shared/types/index.ts ../../packages/shared/tests/collections.test.cjs operaciones/*.ts tests/*.ts playwright.config.ts operaciones/index.html operaciones/styles.css",
+    "format:check": "prettier --check --config operaciones/.prettierrc.json ../../packages/shared/index.ts ../../packages/shared/types/index.ts ../../packages/shared/tests/collections.test.cjs operaciones/*.ts tests/*.ts playwright.config.ts operaciones/index.html operaciones/styles.css",
+    "test": "npm run build && playwright test"
   },
-  "dependencies": {"next": "^16.0.0", "react": "^19.2.0", "react-dom": "^19.2.0", "cheerio": "^1.1.2"},
-  "devDependencies": {"typescript": "^5.9.3", "@types/react": "^19.2.0", "@types/react-dom": "^19.2.0", "@types/node": "^22.0.0"}
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "lucide": "^0.468.0",
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@tailwindcss/cli": "4.3.0",
+    "@tailwindcss/turbopack": "^4.3.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "prettier": "^3.6.2",
+    "tailwindcss": "4.3.0",
+    "typescript": "^5.9.3"
+  }
 }

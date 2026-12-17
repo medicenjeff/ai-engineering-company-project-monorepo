@@ -1,9 +1,9 @@
 {
   "name": "nexova-monorepo",
   "private": true,
-  "workspaces": ["uis/backoffice", "uis/playground", "packages/shared"],
+  "workspaces": ["uis/backoffice", "uis/website", "packages/shared"],
   "scripts": {
-    "build:uis": "npm run build --workspace @repo/nexova-backoffice && npm run build --workspace @repo/nexova-playground",
+    "build:uis": "npm run build --workspace @repo/nexova-backoffice && npm run build --workspace @repo/nexova-website",
     "test:auth-utils": "jest --coverage"
   },
   "devDependencies": {

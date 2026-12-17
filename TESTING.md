@@ -9,10 +9,10 @@ Desde la raíz del repositorio:
 ```sh
 uv sync
 npm install
-npm exec --workspace @repo/nexova-playground -- playwright install chromium
+npm exec --workspace @repo/nexova-backoffice -- playwright install chromium
 ```
 
-Playwright puede requerir bibliotecas del sistema en Linux. Si Chromium no inicia, ejecuta `npm exec --workspace @repo/nexova-playground -- playwright install --with-deps chromium` desde una terminal con los permisos necesarios.
+Playwright puede requerir bibliotecas del sistema en Linux. Si Chromium no inicia, ejecuta `npm exec --workspace @repo/nexova-backoffice -- playwright install --with-deps chromium` desde una terminal con los permisos necesarios.
 
 ## Comandos
 
@@ -54,32 +54,31 @@ npm run test:auth-utils
 
 La suite Jest verifica `getJwtSubject`, `isWithinBcryptLimit` y `getAccessToken`. Resultado actual: **17 tests aprobados**, **100%** de statements, branches, functions y lines en `auth-utils.ts`.
 
-Build de backoffice y playground:
+Build de backoffice y website:
 
 ```sh
 npm run build:uis
 ```
 
-Suite E2E completa (compila las UIs y luego ejecuta Playwright):
+Pruebas unitarias de validación del formulario de talento del website (`node:test`):
 
 ```sh
-npm run test --workspace @repo/nexova-playground
+npm run test --workspace @repo/nexova-website
 ```
 
-Solo el proyecto del playground o el del backoffice:
+Suite E2E completa del backoffice (compila la UI y luego ejecuta Playwright):
 
 ```sh
-npm exec --workspace @repo/nexova-playground -- playwright test --project playground --workers 1
-npm exec --workspace @repo/nexova-playground -- playwright test --project backoffice --workers 1
+npm run test --workspace @repo/nexova-backoffice
 ```
 
 Para ejecutar solo auth, incidencias y métricas del backoffice:
 
 ```sh
-npm exec --workspace @repo/nexova-playground -- playwright test auth.spec.ts auth.incidents.spec.ts auth.summary.spec.ts --project backoffice --workers 1
+npm exec --workspace @repo/nexova-backoffice -- playwright test auth.spec.ts auth.incidents.spec.ts auth.summary.spec.ts --workers 1
 ```
 
-La configuración de Playwright inicia Next en los puertos 3001 y 5174 y FastAPI en 8002. La API de pruebas usa una clave JWT fija de prueba y una base TinyDB temporal; no modifica `data/auth.json`. Ejecuta primero `npm run build:uis` si vas a lanzar Playwright directamente, ya que el servidor de pruebas usa `next start`.
+La configuración de Playwright inicia Next en el puerto 5174 y FastAPI en 8002. La API de pruebas usa una clave JWT fija de prueba y una base TinyDB temporal; no modifica `data/auth.json`. Ejecuta primero `npm run build:uis` si vas a lanzar Playwright directamente, ya que el servidor de pruebas usa `next start`.
 
 ## Cobertura
 
@@ -93,11 +92,12 @@ La configuración de Playwright inicia Next en los puertos 3001 y 5174 y FastAPI
 | `packages/shared/python/tests/test_validation.py` | Reglas de validación compartidas entre el analizador y el seed para los esquemas históricos y anteriores. |
 | `packages/shared/frontend/auth-utils.test.ts` (Jest) | Extracción del `sub` de JWTs bien/malformados, límite de 72 bytes UTF-8 y aceptación/rechazo de access tokens. |
 | `packages/shared/tests/collections.test.cjs` | Filtros, orden estable, búsquedas lineal/binaria, colecciones vacías, agregaciones, validación, no mutación y seguridad de objetos externos. |
-| `uis/playground/tests/playground.spec.ts` | Interacción con operaciones y formularios de la UI heredada: filtros, orden, búsquedas, reportes, datos vacíos, errores y layouts. |
-| `uis/playground/tests/auth.spec.ts` | Registro/login, permisos y token, sesión y perfil, recuperación de contraseña, errores HTTP/red, respuestas inesperadas y layouts móvil/escritorio. |
-| `uis/playground/tests/auth.incidents.spec.ts` | Registro y validación de incidencias, filtros, estados de carga/vacío/error, reintentos, actualización optimista y rollback. |
-| `uis/playground/tests/auth.summary.spec.ts` | Métricas, carga lenta, errores de API/datos, reintentos, casos vacíos y layouts adaptable. |
-| `uis/playground/tests/auth.integration.spec.ts` | Recorrido de sesión y perfil contra FastAPI real a través del proxy Next. |
+| `uis/website/lib/talent-validation.test.ts` (`node:test`) | Validaciones del formulario de talento: nombre, email, teléfono, experiencia, LinkedIn opcional, comentarios y consentimiento, con los mensajes exactos del contexto. |
+| `uis/backoffice/tests/playground.spec.ts` | Interacción con operaciones (`/operaciones`) y formularios de la UI heredada: filtros, orden, búsquedas, reportes, datos vacíos, errores y layouts. |
+| `uis/backoffice/tests/auth.spec.ts` | Registro/login, permisos y token, sesión y perfil, recuperación de contraseña, errores HTTP/red, respuestas inesperadas y layouts móvil/escritorio. |
+| `uis/backoffice/tests/auth.incidents.spec.ts` | Registro y validación de incidencias, filtros, estados de carga/vacío/error, reintentos, actualización optimista y rollback. |
+| `uis/backoffice/tests/auth.summary.spec.ts` | Métricas, carga lenta, errores de API/datos, reintentos, casos vacíos y layouts adaptable. |
+| `uis/backoffice/tests/auth.integration.spec.ts` | Recorrido de sesión y perfil contra FastAPI real a través del proxy Next. |
 
 ## Matriz de casos por endpoint
 
@@ -137,4 +137,4 @@ Se incluyen entradas válidas y límites, además de entradas ausentes, malforma
 
 ## Artefactos y notas
 
-Playwright guarda capturas y contexto de fallos bajo `uis/playground/test-results/`. Un build puede mostrar un aviso de seguridad de Next.js y pedir que se repita el comando; sigue el aviso y revisa la actualización de la versión afectada antes de desplegar.
+Playwright guarda capturas y contexto de fallos bajo `uis/backoffice/test-results/`. Un build puede mostrar un aviso de seguridad de Next.js y pedir que se repita el comando; sigue el aviso y revisa la actualización de la versión afectada antes de desplegar.

@@ -32,11 +32,24 @@ Abre `http://localhost:5173`, o el puerto 5173 reenviado de Codespaces. No uses 
 
 Las apps en distintos puertos tienen `localStorage` independientes; cada una requiere iniciar sesión. No hay una aplicación de autenticación separada. La protección de datos sigue correspondiendo a los endpoints del servidor; la protección cliente no sustituye la autorización JWT de la API.
 
+## Operaciones (`/operaciones`)
+
+- Filtrar combina nombre, país, categoría, estado y rango inclusivo de `rate` sobre los tres proveedores iniciales de `CONTEXT.md`.
+- Ordenar aplica hasta dos campos sobre los resultados actuales, con dirección independiente.
+- Buscar permite búsqueda lineal o binaria por igualdad exacta. Antes de buscar, ordena los resultados por el campo de búsqueda y la dirección principal seleccionada, garantizando la precondición de búsqueda binaria.
+- Generar reporte cuenta categorías y calcula total, promedio, máximo y mínimo de `rate` sobre los resultados actuales. La suma de tarifas no representa facturación.
+- Restablecer recupera los datos iniciales y limpia los controles, la búsqueda y el reporte.
+
+`operaciones/operaciones.ts` contiene funciones puras que reciben datos y devuelven estados nuevos. `operaciones/app.ts` es el adaptador de efectos: lee controles, conecta eventos y renderiza el DOM. Ambos se compilan con `npm run build:legacy`, que se ejecuta también en `npm run dev` y `npm run build`.
+
 ## Verificación
 
 ```bash
-npm run build:uis
-npm exec --workspace @repo/nexova-playground -- playwright test
+npm run typecheck --workspace @repo/nexova-backoffice
+npm run test --workspace @repo/nexova-backoffice
 ```
+
+Los tests usan Next.js en el puerto 5174 y una API FastAPI temporal en 8002 con base aislada, sin modificar `data/auth.json`. Generan capturas en `test-results/`.
+
 
 La página incluye selector de fichero y drag & drop. El CSV se envía como `multipart/form-data` en el campo `file`.

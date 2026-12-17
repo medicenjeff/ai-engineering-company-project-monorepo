@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { getAccessToken, getJwtSubject, isWithinBcryptLimit } from "./auth-utils";
@@ -16,7 +16,7 @@ class ApiError extends Error {
   }
 }
 
-export default function Workspace({ application, document }: { application: string; document: string }) {
+export default function Workspace({ application, document, children }: { application: string; document?: string; children?: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const frame = useRef<HTMLIFrameElement>(null);
@@ -403,7 +403,7 @@ export default function Workspace({ application, document }: { application: stri
   if (!account) return <main className="auth-loading">{error && <p role="alert">{error}</p>}<Link href="/login">Ir al login</Link></main>;
 
   return <>
-    <header className="session-bar"><Link href="/">Nexova · {application}</Link><nav aria-label="Cuenta"><span>{account.email}</span><Link href="/account">Mi cuenta</Link><Link href="/account/profile">Mi perfil</Link><Link href="/account/change-password">Cambiar contraseña</Link><button onClick={logout}>Cerrar sesion</button></nav></header>
+    <header className="session-bar"><Link href="/">Nexova · {application}</Link><nav aria-label="Aplicaciones"><Link href="/operaciones">Operaciones</Link><Link href="/talent">Talento</Link></nav><nav aria-label="Cuenta"><span>{account.email}</span><Link href="/account">Mi cuenta</Link><Link href="/account/profile">Mi perfil</Link><Link href="/account/change-password">Cambiar contraseña</Link><button onClick={logout}>Cerrar sesion</button></nav></header>
     {pathname === "/account" || pathname === "/account/profile" || changePasswordView ? <main className="account-page">
       <h1>{changePasswordView ? "Cambiar contraseña" : pathname === "/account/profile" ? "Mi perfil" : "Mi cuenta"}</h1>
       <p>{account.email} · {account.role}</p>
@@ -432,6 +432,6 @@ export default function Workspace({ application, document }: { application: stri
         <button disabled={busy}>Guardar cuenta</button>
       </form></section>}
       </>}
-    </main> : <iframe ref={frame} title={`${application} de Nexova`} className="workspace-frame" style={{ height }} srcDoc={document} />}
+    </main> : children ?? <iframe ref={frame} title={`${application} de Nexova`} className="workspace-frame" style={{ height }} srcDoc={document} />}
   </>;
 }

@@ -2,18 +2,19 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { load } from "cheerio";
 
-export async function legacyDocument() {
+export async function legacyDocument(directory = "") {
   let source: string;
   try {
-    source = await readFile(path.join(process.cwd(), "index.html"), "utf8");
+    source = await readFile(path.join(process.cwd(), directory, "index.html"), "utf8");
   } catch {
     throw new Error("No se pudo cargar el espacio de trabajo.");
   }
   const document = load(source);
+  const assetBase = ["/legacy", directory].filter(Boolean).join("/");
   document("script[src], link[rel=stylesheet]").each((_, element) => {
     const attribute = element.tagName === "script" ? "src" : "href";
     const value = document(element).attr(attribute);
-    if (value && !value.startsWith("http")) document(element).attr(attribute, `/legacy/${value}`);
+    if (value && !value.startsWith("http")) document(element).attr(attribute, `${assetBase}/${value}`);
   });
   document("head").prepend(`<script>
     const originalFetch = window.fetch.bind(window);
